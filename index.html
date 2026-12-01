@@ -275,7 +275,7 @@ const PROG=[
 ];
 
 const NN=s=>String(s).replace(/啓/g,"啟");
-const OVR={"陳志成":[],"邱敏綺":["C6"]};
+const OVR={"陳志成":[],"邱敏綺":["C6"],"林鴻明":["B1"],"江明偉":["F4","F3"]};
 function seatOf(full){full=NN(full);if(OVR[full])return OVR[full];const g=full.slice(-2);
   return T.filter(t=>t.h===full||t.g===full||t.ppl.some(p=>NN(bare(p).replace(/（.*?）/g,"")).split("&").some(b=>b===g||b===full))).map(t=>t.c)}
 const isItem=x=>x[0]!=="sec"&&x[0]!=="note";
