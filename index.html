@@ -173,7 +173,7 @@ function search(raw){
     else if(n==="素"&&t.veg){hit="素食";score=50}
     else if(n==="貴賓"&&t.vip){hit="貴賓桌";score=40}
     else{
-      const p=t.ppl.find(x=>norm(bare(x)).includes(n)||(n.length>=2&&norm(x).includes(n)));
+      const p=t.ppl.find(x=>norm(bare(x)).includes(n)||(n.length>=2&&norm(x.replace(/（.*?）/g,"")).includes(n)));
       if(p){hit=p;score=norm(bare(p))===n?90:70}
       else if(norm(t.h).includes(n)){hit="桌長 "+t.h;score=65}
       else if(norm(t.g).includes(n)){hit=t.g;score=60}
