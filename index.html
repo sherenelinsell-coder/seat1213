@@ -13,11 +13,10 @@
    PICTURE: 依實際位置畫的35桌平面圖（舞台在上、入口在下）
    COLOUR and TYPE: 墨綠 + 金（沿用活動座位圖），白底；Noto Serif TC 標題、Noto Sans TC 內文，字大
    LAYOUT: 上方搜尋列 → 結果卡 → 平面圖 → 待確認事項 */
-:root{color-scheme:light dark;
---bg:light-dark(#fbfaf6,#0d1712);--card:light-dark(#fff,#13221b);--ink:light-dark(#16231d,#eef1ec);
---mute:light-dark(#5b665f,#a9b5ad);--g:light-dark(#0f4d3a,#3f9c77);--gold:light-dark(#c9a227,#d9b649);
---goldbg:light-dark(#f7ecc4,#3a3218);--line:light-dark(#e2ddd0,#2a3a31);--hi:#e4572e}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root{color-scheme:light;
+--bg:#fff7ec;--card:#fffdf9;--ink:#4a3428;--mute:#8a6f5e;--g:#c27b3e;--gold:#e3b04b;
+--goldbg:#fcecc8;--line:#efdcc4;--hi:#e4572e}
+body{background:radial-gradient(circle at 20% 0,#ffeedd 0,transparent 45%),radial-gradient(circle at 90% 30%,#fff0d6 0,transparent 40%),var(--bg)}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.55 "Noto Sans TC",system-ui,sans-serif;overflow-x:clip}
 .wrap{max-width:980px;margin:0 auto;padding:16px max(4vw,12px) 40px}
@@ -55,13 +54,13 @@ mark{background:#ffd9cc;color:#000;border-radius:4px;padding:0 2px}
 .go{display:inline-block;margin-top:8px;background:var(--hi);color:#fff;border-radius:8px;padding:4px 12px;font-size:15px;font-weight:700}
 .hit{font-size:15px;color:var(--hi);font-weight:700;margin-top:4px}
 .empty{color:var(--mute);font-size:16px;padding:6px 2px}
-.hall{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:10px}
+.hall{background:var(--card);box-shadow:0 6px 20px rgba(160,110,60,.12);border:1px solid var(--line);border-radius:16px;padding:10px}
 .stage{background:var(--g);color:#fff;text-align:center;border-radius:10px;padding:8px;font:700 18px "Noto Serif TC",serif;letter-spacing:.3em}
 .toprow{display:flex;justify-content:flex-end;gap:6px;margin:6px 0;font-size:13px;flex-wrap:wrap}
 .toprow span{border:1px solid var(--line);border-radius:8px;padding:2px 8px;color:var(--mute)}
 .grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) 30px repeat(3,minmax(0,1fr));grid-template-rows:repeat(12,minmax(31px,auto));gap:4px 6px}
-.aisle{grid-column:4;grid-row:1/13;background:var(--goldbg);border-radius:8px;writing-mode:vertical-rl;display:flex;align-items:center;justify-content:center;font-weight:700;color:var(--mute);font-size:14px;letter-spacing:.4em}
-.t{grid-row-end:span 2;border-radius:50%;aspect-ratio:1;max-width:96px;width:100%;justify-self:center;align-self:center;border:2px solid var(--line);background:var(--card);color:var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:2px;line-height:1.15;transition:transform .2s}
+.aisle{grid-column:4;grid-row:1/13;background:linear-gradient(#f6d9a8,#f9e7c6);border-radius:8px;writing-mode:vertical-rl;display:flex;align-items:center;justify-content:center;font-weight:700;color:var(--mute);font-size:14px;letter-spacing:.4em}
+.t{box-shadow:0 2px 6px rgba(150,100,60,.12);grid-row-end:span 2;border-radius:50%;aspect-ratio:1;max-width:96px;width:100%;justify-self:center;align-self:center;border:2px solid var(--line);background:var(--card);color:var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:2px;line-height:1.15;transition:transform .2s}
 .t.vip{background:var(--goldbg);border-color:var(--gold)}
 .t b{font:900 clamp(13px,2.6vw,19px) "Noto Serif TC",serif}
 .t i{font-style:normal;font-size:clamp(10px,1.8vw,13px);color:var(--mute);text-align:center;overflow:hidden;max-height:2.4em}
@@ -77,7 +76,7 @@ mark{background:#ffd9cc;color:#000;border-radius:4px;padding:0 2px}
 .issues{margin-top:20px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 16px}
 .issues h3{margin:0 0 6px;font-size:19px;color:var(--g)}
 .issues li{font-size:16px;margin:4px 0}
-.sheet{position:fixed;left:50%;bottom:0;transform:translateX(-50%);width:min(720px,100%);max-height:46vh;overflow:auto;z-index:20;background:var(--bg);border-top:3px solid var(--hi);border-radius:16px 16px 0 0;box-shadow:0 -8px 30px rgba(0,0,0,.35);padding:8px 10px 12px}
+.sheet{background:#fffaf3!important;position:fixed;left:50%;bottom:0;transform:translateX(-50%);width:min(720px,100%);max-height:46vh;overflow:auto;z-index:20;background:var(--bg);border-top:3px solid var(--hi);border-radius:16px 16px 0 0;box-shadow:0 -8px 30px rgba(0,0,0,.35);padding:8px 10px 12px}
 .sheet[hidden]{display:none}
 .sheet .detail{margin:0;border:0;padding:6px 6px 0}
 .shut{position:sticky;top:0;float:right;border:0;border-radius:10px;background:var(--g);color:#fff;padding:6px 14px;font-size:16px;min-height:40px;z-index:1}
