@@ -51,6 +51,8 @@ mark{background:#ffd9cc;color:#000;border-radius:4px;padding:0 2px}
 .cnt{font-size:16px;color:var(--mute);margin:2px 0 -2px}
 .res .detail{margin:0;scroll-margin-top:150px}
 .res .detail.sel{border-color:var(--hi);box-shadow:0 0 0 3px rgba(228,87,46,.25)}
+.res .detail{cursor:pointer}.res .detail:hover{border-color:var(--hi)}
+.go{display:inline-block;margin-top:8px;background:var(--hi);color:#fff;border-radius:8px;padding:4px 12px;font-size:15px;font-weight:700}
 .hit{font-size:15px;color:var(--hi);font-weight:700;margin-top:4px}
 .empty{color:var(--mute);font-size:16px;padding:6px 2px}
 .hall{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:10px}
@@ -179,11 +181,11 @@ function search(raw){
 }
 function hl(s,raw){const n=raw.trim();if(!n)return esc(s);const i=s.indexOf(n);return i<0?esc(s):esc(s.slice(0,i))+"<mark>"+esc(n)+"</mark>"+esc(s.slice(i+n.length))}
 const rm=matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth";
-function card(t,raw,hit){
+function card(t,raw,hit,goBtn){
   return `<div class="detail" id="c-${t.c}"><div class="top"><div class="code${t.vip?" vip":""}">${t.c}</div><div><h2>${esc(t.g)}${t.veg?`<span class="veg">${esc(t.veg)}</span>`:""}</h2>${t.vip?`<div class="note">貴賓桌${t.h?"・桌長 "+esc(t.h):""}</div>`:""}</div></div>
   <div class="where">${esc(where(t))}</div>
   ${t.ppl.length?`<div class="ppl">${t.ppl.map(p=>`<span>${hl(p,raw)}</span>`).join("")}</div>`:`<div class="note">座位圖上沒有列個別名單</div>`}
-  ${t.al?`<div class="note">${esc(t.al)}</div>`:""}${hit?`<div class="hit">符合：${esc(hit)}</div>`:""}</div>`;
+  ${t.al?`<div class="note">${esc(t.al)}</div>`:""}${hit?`<div class="hit">符合：${esc(hit)}</div>`:""}${goBtn?`<div class="go">看座位圖位置 ▶</div>`:""}</div>`;
 }
 function mark(codes,sel){
   document.querySelectorAll(".t").forEach(e=>{const c=e.id.slice(2);e.classList.toggle("on",codes.includes(c));e.classList.toggle("dim",codes.length>0&&!codes.includes(c))});
@@ -196,7 +198,7 @@ function run(){
   found=r.map(x=>x.t.c);
   if(!r.length){res.innerHTML=`<div class="empty">找不到「${esc(raw)}」。試試只打名字的一兩個字，或團名。</div>`;mark([]);return}
   const hitShown=x=>x.hit&&!["桌號"].includes(x.hit)?x.hit:"";
-  res.innerHTML=`<div class="cnt">找到 ${r.length} 桌${r.length>1?"・點座位圖上的桌子可看單桌名單":""}</div>`+r.map(x=>card(x.t,raw,hitShown(x))).join("");
+  res.innerHTML=`<div class="cnt">找到 ${r.length} 桌${r.length>1?"・點座位圖上的桌子可看單桌名單":""}</div>`+r.map(x=>card(x.t,raw,hitShown(x),1)).join("");
   mark(found,"");
 }
 const sheet=document.getElementById("sheet"),sb=document.getElementById("sb");
@@ -210,6 +212,9 @@ function pick(code){
 }
 q.addEventListener("input",run);
 q.addEventListener("keydown",e=>{if(e.key==="Enter"){q.blur()}});
+res.addEventListener("click",e=>{const c=e.target.closest(".detail");if(!c)return;const code=c.id.slice(2);pick(code);
+  const hall=document.querySelector(".hall"),bar=document.querySelector(".bar");
+  window.scrollTo({top:hall.getBoundingClientRect().top+scrollY-bar.offsetHeight-6,behavior:rm});});
 document.getElementById("shut").addEventListener("click",()=>{closeSheet();document.querySelectorAll(".t").forEach(e=>e.style.outline="")});
 document.getElementById("clr").addEventListener("click",()=>{closeSheet();q.value="";run();det.innerHTML="";mark([]);q.focus()});
 document.getElementById("chips").addEventListener("click",e=>{const b=e.target.closest("button");if(b){q.value=b.dataset.v;run()}});
