@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>發表會帶位查詢</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Noto+Serif+TC:wght@700;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 工作人員手上的帶位卡，安靜、清楚、一眼看懂
+   IDEA: 宴會廳的座位圖桌卡 — 輸入關鍵字，地圖上那一桌就亮起來
+   PICTURE: 依實際位置畫的35桌平面圖（舞台在上、入口在下）
+   COLOUR and TYPE: 墨綠 + 金（沿用活動座位圖），白底；Noto Serif TC 標題、Noto Sans TC 內文，字大
+   LAYOUT: 上方搜尋列 → 結果卡 → 平面圖 → 待確認事項 */
+:root{color-scheme:light dark;
+--bg:light-dark(#fbfaf6,#0d1712);--card:light-dark(#fff,#13221b);--ink:light-dark(#16231d,#eef1ec);
+--mute:light-dark(#5b665f,#a9b5ad);--g:light-dark(#0f4d3a,#3f9c77);--gold:light-dark(#c9a227,#d9b649);
+--goldbg:light-dark(#f7ecc4,#3a3218);--line:light-dark(#e2ddd0,#2a3a31);--hi:#e4572e}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.55 "Noto Sans TC",system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:980px;margin:0 auto;padding:16px max(4vw,12px) 40px}
+h1{font:900 clamp(24px,5vw,34px)/1.15 "Noto Serif TC",serif;margin:4px 0 2px;color:var(--g);text-wrap:balance}
+.sub{color:var(--mute);font-size:15px;margin:0 0 12px}
+.bar{position:sticky;top:0;z-index:5;background:var(--bg);padding:8px 0 10px}
+.sr{display:flex;gap:8px}
+#q{flex:1;font:500 20px "Noto Sans TC",sans-serif;padding:12px 14px;border:2px solid var(--g);border-radius:12px;background:var(--card);color:var(--ink)}
+#q:focus{outline:3px solid var(--gold);outline-offset:1px}
+button{font:inherit;cursor:pointer}
+#clr{border:0;border-radius:12px;background:var(--g);color:#fff;padding:0 16px;font-size:17px;min-height:48px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.chips button{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:6px 12px;font-size:15px;min-height:38px}
+.chips button:focus-visible,.res button:focus-visible{outline:3px solid var(--gold)}
+.res{display:grid;gap:8px;margin:6px 0 14px}
+.res button{display:flex;gap:12px;align-items:center;text-align:start;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:12px;padding:10px 12px;min-height:56px}
+.res button.on{border:2px solid var(--hi)}
+.code{flex:none;font:900 26px/1 "Noto Serif TC",serif;color:#fff;background:var(--g);border-radius:10px;padding:8px 10px;min-width:62px;text-align:center}
+.code.vip{background:var(--gold);color:#1d1a0c}
+.rt b{font-size:19px}.rt small{display:block;color:var(--mute);font-size:15px}
+mark{background:#ffd9cc;color:#000;border-radius:4px;padding:0 2px}
+.detail{scroll-margin-top:150px;background:var(--card);border:2px solid var(--g);border-radius:16px;padding:14px 16px;margin-bottom:14px}
+.detail .top{display:flex;gap:14px;align-items:center}
+.detail .code{font-size:40px;padding:10px 14px}
+.detail h2{margin:0;font-size:24px;line-height:1.2}
+.where{margin:10px 0 6px;font-size:19px;font-weight:700;color:var(--g)}
+.ppl{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.ppl span{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:3px 9px;font-size:17px}
+.note{margin-top:8px;font-size:15px;color:var(--mute)}
+.veg{display:inline-block;background:#2e8b57;color:#fff;border-radius:6px;padding:0 7px;font-size:15px;margin-inline-start:6px;vertical-align:2px}
+.cnt{font-size:16px;color:var(--mute);margin:2px 0 -2px}
+.res .detail{margin:0;scroll-margin-top:150px}
+.res .detail.sel{border-color:var(--hi);box-shadow:0 0 0 3px rgba(228,87,46,.25)}
+.hit{font-size:15px;color:var(--hi);font-weight:700;margin-top:4px}
+.empty{color:var(--mute);font-size:16px;padding:6px 2px}
+.hall{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:10px}
+.stage{background:var(--g);color:#fff;text-align:center;border-radius:10px;padding:8px;font:700 18px "Noto Serif TC",serif;letter-spacing:.3em}
+.toprow{display:flex;justify-content:flex-end;gap:6px;margin:6px 0;font-size:13px;flex-wrap:wrap}
+.toprow span{border:1px solid var(--line);border-radius:8px;padding:2px 8px;color:var(--mute)}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) 30px repeat(3,minmax(0,1fr));grid-template-rows:repeat(12,minmax(31px,auto));gap:4px 6px}
+.aisle{grid-column:4;grid-row:1/13;background:var(--goldbg);border-radius:8px;writing-mode:vertical-rl;display:flex;align-items:center;justify-content:center;font-weight:700;color:var(--mute);font-size:14px;letter-spacing:.4em}
+.t{grid-row-end:span 2;border-radius:50%;aspect-ratio:1;max-width:96px;width:100%;justify-self:center;align-self:center;border:2px solid var(--line);background:var(--card);color:var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:2px;line-height:1.15;transition:transform .2s}
+.t.vip{background:var(--goldbg);border-color:var(--gold)}
+.t b{font:900 clamp(13px,2.6vw,19px) "Noto Serif TC",serif}
+.t i{font-style:normal;font-size:clamp(10px,1.8vw,13px);color:var(--mute);text-align:center;overflow:hidden;max-height:2.4em}
+.t.on{background:var(--hi);border-color:var(--hi);color:#fff;transform:scale(1.12);box-shadow:0 0 0 5px rgba(228,87,46,.3)}
+.t.on i{color:#fff}
+.t.dim{opacity:.35}
+.door{text-align:center;margin-top:8px;font-size:14px;color:var(--mute)}
+.door b{display:inline-block;background:var(--g);color:#fff;border-radius:8px;padding:4px 18px;font-size:16px;margin-top:4px}
+.issues{margin-top:20px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 16px}
+.issues h3{margin:0 0 6px;font-size:19px;color:var(--g)}
+.issues li{font-size:16px;margin:4px 0}
+@media (prefers-reduced-motion:reduce){.t{transition:none}}
+@media(max-width:600px){.grid{gap:3px;grid-template-columns:repeat(3,minmax(0,1fr)) 18px repeat(3,minmax(0,1fr))}.aisle{font-size:11px;letter-spacing:.1em}.t i{display:none}.t b{font-size:14px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>侯仁偉老師第二十屆發表會・帶位查詢</h1>
+<p class="sub">2026.12.13（日）THE LIN 3樓國際廳｜進場 5:00・開場 5:30｜共 35 桌｜名單更新：12/1</p>
+
+<div class="bar">
+  <div class="sr">
+    <input id="q" type="search" placeholder="輸入名字、團名或桌號，例：淑薇、魚中魚、B5" autocomplete="off" aria-label="搜尋">
+    <button id="clr" type="button">清除</button>
+  </div>
+  <div class="chips" id="chips"></div>
+</div>
+
+<div id="detail"></div>
+<div class="res" id="res"></div>
+
+<div class="hall">
+  <div class="toprow"><span>音響 PA</span><span>主持台</span><span>準備上台區（5張椅）→ 右前方</span></div>
+  <div class="stage">演 出 舞 台</div>
+  <div style="height:8px"></div>
+  <div class="grid" id="grid"><div class="aisle">星光大道</div></div>
+  <div class="door">樂器盒請放置兩側後方<br><b>入口</b></div>
+</div>
+
+<div class="issues">
+  <h3>活動前要再確認的地方</h3>
+  <p class="note" style="margin-top:0">資料以 12/1 最新的座位圖與座位成員表為準。</p>
+  <ul>
+    <li>圖上標「共 35 桌」，但實際畫出來是 <b>34 桌</b>（A5＋B6＋C6＋D6＋E6＋F5）。</li>
+    <li>海報上的 <b>Fun U 薩克斯風樂團</b>、<b>Four Winds 四重奏</b> 座位圖上找不到桌次。</li>
+    <li><b>國彰</b> 同時出現在 B2 和 F1。</li>
+    <li><b>鴻明x2</b> 同時出現在 B1（金手獎）和 E4（主旋律），是不同人嗎？</li>
+    
+    <li>D3「明偉」和 F3／F4「江明偉」是不是同一位？</li>
+  </ul>
+</div>
+</div>
+
+<script>
+{
+const T=[
+["A1",2,1,1,"君合工業","陳清池","陳清池 劉貴芬",""],
+["A2",4,1,1,"環環科技","陳梅桂","何育獎 陳梅桂",""],
+["A3",7,1,0,"曾明國","","曾明國",""],
+["A4",9,1,0,"傑人會-二團","","","台中傑人會薩不住二團"],
+["A5",11,1,0,"傑人會-明達","","明達",""],
+["B1",1,2,1,"金手獎","","淑薇x2 圳樹x2 有堂x2 鴻明x2（金手獎） 駿明x2","台中金手獎薩克斯風樂團"],
+["B2",3,2,1,"台中建經","","瑞生x2 德福&素冠x4 春龍&慧珠 麗卿x1 國彰x1","台中建經薩克斯風重奏團"],
+["B3",5,2,1,"李僑委理事長","","僑委 如瑄 永宗 秋鴻 懿德 愛玉 瑞林 綉華 博軒 庭華",""],
+["B4",7,2,0,"許燕崑","","許燕崑",""],
+["B5",9,2,0,"傑人會-薩不住","","","台中傑人會薩不住樂團"],
+["B6",11,2,0,"傑人會-明達","","明達",""],
+["C1",1,3,1,"金手獎","","志仲x2 瑞成x1 文祈x2 柏浚x2 佩禎x2 筱倩x1","台中金手獎薩克斯風樂團"],
+["C2",3,3,1,"金手獎&中興EMBA","","嘉雯x2 素菁x2 小燕x2 世杰x2 洛伊x2",""],
+["C3",5,3,1,"金手獎&中興EMBA","","守昱x2 美琴x2 靖皓x2 小甄x2 啟元x1 子貽x1",""],
+["C4",7,3,0,"李僑委理事長","","",""],
+["C5",9,3,0,"傑人會-毓蘭","","毓蘭",""],
+["C6",11,3,0,"傑人會-敏琦","","敏琦",""],
+["D1",1,5,1,"魚中魚","張淑慧","欣欣 佳佳 惠映 小鳳 憶卿 旻叡 淑真 巧瑜 乙洛 智雄",""],
+["D2",3,5,1,"爵響&東昇","","紹良 翠芳 國基 振榮 庭昀 東昇x4 攝影x1","爵響薩克斯風重奏團"],
+["D3",5,5,1,"魅力天后","明偉","慧莉x2 佩潔x2 婉鈴x2 純欣x2 明偉x2","魅力天后薩克斯風樂團","素x1"],
+["D4",7,5,0,"中興興叭客","","","中興興叭克薩克斯風樂團"],
+["D5",9,5,0,"東昇愛樂團","","","台中東昇愛樂團"],
+["D6",11,5,0,"中興大學EMBA二團","","","中興大學EMBA薩克斯風樂團二團"],
+["E1",1,6,1,"魚中魚","張淑慧","家甯 美妮 梅子 千禕 孝蓁 雅惠 芮璿 怡安 鴻勳 竹兒",""],
+["E2",3,6,1,"魚中魚","張淑慧","孟諭 如意 秀英 癸鑾 淑霞 金樹 貴慧 春梅 金英 基源","","素x1"],
+["E3",5,6,1,"魚中魚","張淑慧","麗華 志成 惠珠 啟祥 千雯 軒羽 幸美 麗玟 惠君 翊瑄",""],
+["E4",7,6,0,"主旋律／廖啟志／朱星","","主旋律x3 廖啟志x3 朱星x2 鴻明x2（主旋律）","主旋律薩克斯風樂團"],
+["E5",9,6,0,"中興大學EMBA重奏團","","","中興大學EMBA薩克斯風重奏團"],
+["E6",11,6,0,"中興大學EMBA三團","","","中興大學EMBA薩克斯風樂團三團"],
+["F1",3,7,1,"老師&工作人員","","侯老師 侯爸媽x4大2小 志純x1 國彰x1 應本x1 宗翰x1 冠均","侯老師桌 工作人員"],
+["F2",5,7,1,"哈薩媚","","明蘭x2 昭紋x2 淑津x2 美麗x2 順娘x2","哈薩媚薩克斯風樂團"],
+["F3",7,7,0,"哈薩媚／江明偉","","哈薩媚x5 江明偉x5",""],
+["F4",9,7,0,"江明偉","","江明偉",""],
+["F5",11,7,0,"中興大學EMBA三團","","","中興大學EMBA薩克斯風樂團三團"]
+].map(([c,r,col,vip,g,h,p,al,veg])=>({c,r,col,vip:!!vip,g,h,ppl:p?p.split(" "):[],al:al||"",veg:veg||""}));
+
+const esc=s=>String(s).replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]));
+const norm=s=>String(s).toLowerCase().replace(/臺/g,"台").replace(/[\s\-－&＆、／/()（）]/g,"");
+const bare=s=>s.replace(/x\d.*$/,"");
+const colName=c=>c<=3?["","靠牆最左那排","左邊中間那排","靠星光大道（左）"][c]:["","","","","","靠星光大道（右）","右邊中間那排","靠右側最外那排"][c];
+const where=t=>`星光大道${t.col<=3?"左":"右"}側・${colName(t.col)}・從舞台數來第 ${Math.ceil(t.r/2)} 桌`;
+
+const grid=document.getElementById("grid"),res=document.getElementById("res"),det=document.getElementById("detail"),q=document.getElementById("q");
+grid.insertAdjacentHTML("beforeend",T.map(t=>`<button type="button" class="t${t.vip?" vip":""}" id="t-${t.c}" style="grid-column:${t.col};grid-row-start:${t.r}" aria-label="${t.c} ${esc(t.g)}"><b>${t.c}</b><i>${esc(t.g.split(/[／&]/)[0])}</i></button>`).join(""));
+
+const chips=[["金手獎","金手獎"],["魚中魚","魚中魚"],["傑人會","傑人會"],["中興EMBA","中興"],["李僑委","李僑委"],["哈薩媚","哈薩媚"],["素食桌","素"],["貴賓桌","貴賓"]];
+document.getElementById("chips").innerHTML=chips.map(([l,v])=>`<button type="button" data-v="${esc(v)}">${esc(l)}</button>`).join("");
+
+function search(raw){
+  const n=norm(raw);if(!n)return[];
+  const out=[];
+  for(const t of T){
+    let hit="",score=0;
+    if(norm(t.c)===n){hit="桌號";score=100}
+    else if(n==="素"&&t.veg){hit="素食";score=50}
+    else if(n==="貴賓"&&t.vip){hit="貴賓桌";score=40}
+    else{
+      const p=t.ppl.find(x=>norm(bare(x)).includes(n)||(n.length>=2&&norm(x).includes(n)));
+      if(p){hit=p;score=norm(bare(p))===n?90:70}
+      else if(norm(t.h).includes(n)){hit="桌長 "+t.h;score=65}
+      else if(norm(t.g).includes(n)){hit=t.g;score=60}
+      else if(norm(t.al).includes(n)||(n.length>=3&&norm(t.al+t.g).includes(n))){hit=t.al;score=55}
+    }
+    if(score)out.push({t,hit,score});
+  }
+  return out.sort((a,b)=>b.score-a.score||a.t.c.localeCompare(b.t.c));
+}
+function hl(s,raw){const n=raw.trim();if(!n)return esc(s);const i=s.indexOf(n);return i<0?esc(s):esc(s.slice(0,i))+"<mark>"+esc(n)+"</mark>"+esc(s.slice(i+n.length))}
+const rm=matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth";
+function card(t,raw,hit){
+  return `<div class="detail" id="c-${t.c}"><div class="top"><div class="code${t.vip?" vip":""}">${t.c}</div><div><h2>${esc(t.g)}${t.veg?`<span class="veg">${esc(t.veg)}</span>`:""}</h2>${t.vip?`<div class="note">貴賓桌${t.h?"・桌長 "+esc(t.h):""}</div>`:""}</div></div>
+  <div class="where">${esc(where(t))}</div>
+  ${t.ppl.length?`<div class="ppl">${t.ppl.map(p=>`<span>${hl(p,raw)}</span>`).join("")}</div>`:`<div class="note">座位圖上沒有列個別名單</div>`}
+  ${t.al?`<div class="note">${esc(t.al)}</div>`:""}${hit?`<div class="hit">符合：${esc(hit)}</div>`:""}</div>`;
+}
+function mark(codes,sel){
+  document.querySelectorAll(".t").forEach(e=>{const c=e.id.slice(2);e.classList.toggle("on",codes.includes(c));e.classList.toggle("dim",codes.length>0&&!codes.includes(c))});
+  document.querySelectorAll(".res .detail").forEach(e=>e.classList.toggle("sel",e.id==="c-"+sel));
+}
+let found=[];
+function run(){
+  const raw=q.value,r=search(raw);det.innerHTML="";
+  if(!raw.trim()){res.innerHTML="";found=[];mark([]);return}
+  found=r.map(x=>x.t.c);
+  if(!r.length){res.innerHTML=`<div class="empty">找不到「${esc(raw)}」。試試只打名字的一兩個字，或團名。</div>`;mark([]);return}
+  const hitShown=x=>x.hit&&!["桌號"].includes(x.hit)?x.hit:"";
+  res.innerHTML=`<div class="cnt">找到 ${r.length} 桌${r.length>1?"・點座位圖上的桌子可跳到那一桌":""}</div>`+r.map(x=>card(x.t,raw,hitShown(x))).join("");
+  mark(found,"");
+}
+function pick(code){
+  if(found.includes(code)){mark(found,code);document.getElementById("c-"+code).scrollIntoView({block:"start",behavior:rm});return}
+  q.value="";res.innerHTML="";found=[];
+  det.innerHTML=card(T.find(x=>x.c===code),"","");mark([code],"");
+  det.scrollIntoView({block:"start",behavior:rm});
+}
+q.addEventListener("input",run);
+q.addEventListener("keydown",e=>{if(e.key==="Enter"){q.blur()}});
+document.getElementById("clr").addEventListener("click",()=>{q.value="";run();det.innerHTML="";mark([]);q.focus()});
+document.getElementById("chips").addEventListener("click",e=>{const b=e.target.closest("button");if(b){q.value=b.dataset.v;run()}});
+grid.addEventListener("click",e=>{const b=e.target.closest(".t");if(b)pick(b.id.slice(2))});
+}
+</script>
+</body>
+</html>
