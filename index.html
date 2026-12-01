@@ -67,6 +67,7 @@ mark{background:#ffd9cc;color:#000;border-radius:4px;padding:0 2px}
 .t i{font-style:normal;font-size:clamp(10px,1.8vw,13px);color:var(--mute);text-align:center;overflow:hidden;max-height:2.4em}
 .t.on{background:var(--hi);border-color:var(--hi);color:#fff;transform:scale(1.12);box-shadow:0 0 0 5px rgba(228,87,46,.3)}
 .t.on i{color:#fff}
+.t.m{border:3px solid var(--hi);background:light-dark(#fde3da,#4a2219);transform:none;box-shadow:none}
 .t.dim{opacity:.35}
 .door{text-align:center;margin-top:8px;font-size:14px;color:var(--mute)}
 .door b{display:inline-block;background:var(--g);color:#fff;border-radius:8px;padding:4px 18px;font-size:16px;margin-top:4px}
@@ -188,7 +189,7 @@ function card(t,raw,hit,goBtn){
   ${t.al?`<div class="note">${esc(t.al)}</div>`:""}${hit?`<div class="hit">符合：${esc(hit)}</div>`:""}${goBtn?`<div class="go">看座位圖位置 ▶</div>`:""}</div>`;
 }
 function mark(codes,sel){
-  document.querySelectorAll(".t").forEach(e=>{const c=e.id.slice(2);e.classList.toggle("on",codes.includes(c));e.classList.toggle("dim",codes.length>0&&!codes.includes(c))});
+  document.querySelectorAll(".t").forEach(e=>{const c=e.id.slice(2);e.classList.toggle("on",codes.includes(c)&&(!sel||c===sel));e.classList.toggle("m",!!sel&&codes.includes(c)&&c!==sel);e.classList.toggle("dim",codes.length>0&&!codes.includes(c))});
   document.querySelectorAll(".res .detail").forEach(e=>e.classList.toggle("sel",e.id==="c-"+sel));
 }
 let found=[];
@@ -207,7 +208,7 @@ function pick(code){
   const t=T.find(x=>x.c===code);
   sb.innerHTML=card(t,q.value,"").replace('id="c-','id="s-');
   sheet.hidden=false;sheet.scrollTop=0;document.body.classList.add("open");
-  if(found.includes(code))mark(found,code);else mark(found.length?found.concat(code):[code],"");
+  mark(found.includes(code)?found:found.concat(code),code);
   document.querySelectorAll(".t").forEach(e=>e.style.outline=e.id==="t-"+code?"4px solid var(--g)":"");
 }
 q.addEventListener("input",run);
