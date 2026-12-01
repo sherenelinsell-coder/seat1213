@@ -53,6 +53,10 @@ mark{background:#ffd9cc;color:#000;border-radius:4px;padding:0 2px}
 .res .detail{cursor:pointer}.res .detail:hover{border-color:var(--hi)}
 .go{display:inline-block;margin-top:8px;background:var(--hi);color:#fff;border-radius:8px;padding:4px 12px;font-size:15px;font-weight:700}
 .hit{font-size:15px;color:var(--hi);font-weight:700;margin-top:4px}
+.hd{display:flex;align-items:center;gap:10px}.hd>div{flex:1}.hd img{width:clamp(70px,14vw,110px);flex:none}
+.welcome{display:flex;align-items:center;gap:12px;background:var(--card);border:2px dashed var(--line);border-radius:16px;padding:10px 14px;font-size:17px;color:var(--mute)}
+.welcome img{width:clamp(90px,20vw,130px);flex:none}.welcome b{color:var(--ink)}
+.door{display:flex;align-items:flex-end;justify-content:space-between;gap:8px}.door img{width:clamp(64px,15vw,110px)}
 .empty{color:var(--mute);font-size:16px;padding:6px 2px}
 .hall{background:var(--card);box-shadow:0 6px 20px rgba(160,110,60,.12);border:1px solid var(--line);border-radius:16px;padding:10px}
 .stage{background:var(--g);color:#fff;text-align:center;border-radius:10px;padding:8px;font:700 18px "Noto Serif TC",serif;letter-spacing:.3em}
@@ -87,8 +91,8 @@ body.open{padding-bottom:46vh}
 </head>
 <body>
 <div class="wrap">
-<h1>侯仁偉老師第二十屆發表會・帶位查詢</h1>
-<p class="sub">2026.12.13（日）THE LIN 3樓國際廳｜進場 5:00・開場 5:30｜共 35 桌｜名單更新：12/1</p>
+<div class="hd"><div><h1>侯仁偉老師第二十屆發表會・帶位查詢</h1>
+<p class="sub">2026.12.13（日）THE LIN 3樓國際廳｜進場 5:00・開場 5:30｜共 35 桌｜名單更新：12/1</p></div><img src="stk/happy.png" alt=""></div>
 
 <div class="bar">
   <div class="sr">
@@ -106,7 +110,7 @@ body.open{padding-bottom:46vh}
   <div class="stage">演 出 舞 台</div>
   <div style="height:8px"></div>
   <div class="grid" id="grid"><div class="aisle">星光大道</div></div>
-  <div class="door">樂器盒請放置兩側後方<br><b>入口</b></div>
+  <div class="door"><img src="stk/fighting.png" alt=""><div>樂器盒請放置兩側後方<br><b>入口</b></div><img src="stk/thankyou.png" alt=""></div>
 </div>
 
 </div>
@@ -195,11 +199,12 @@ function mark(codes,sel){
   document.querySelectorAll(".res .detail").forEach(e=>e.classList.toggle("sel",e.id==="c-"+sel));
 }
 let found=[];
+const WEL=`<div class="welcome"><img src="stk/class.png" alt=""><div><b>來賓到了嗎？</b><br>輸入名字、團名或桌號，就知道坐哪裡。</div></div>`;
 function run(){
   const raw=q.value,r=search(raw);det.innerHTML="";sheet.hidden=true;document.body.classList.remove("open");document.querySelectorAll(".t").forEach(e=>e.style.outline="");
-  if(!raw.trim()){res.innerHTML="";found=[];mark([]);return}
+  if(!raw.trim()){res.innerHTML=WEL;found=[];mark([]);return}
   found=r.map(x=>x.t.c);
-  if(!r.length){res.innerHTML=`<div class="empty">找不到「${esc(raw)}」。試試只打名字的一兩個字，或團名。</div>`;mark([]);return}
+  if(!r.length){res.innerHTML=`<div class="welcome"><img src="stk/practice.png" alt=""><div><b>找不到「${esc(raw)}」</b><br>試試只打名字的一兩個字，或團名。</div></div>`;mark([]);return}
   const hitShown=x=>x.hit&&!["桌號"].includes(x.hit)?x.hit:"";
   res.innerHTML=`<div class="cnt">找到 ${r.length} 桌${r.length>1?"・點座位圖上的桌子可看單桌名單":""}</div>`+r.map(x=>card(x.t,raw,hitShown(x),1)).join("");
   mark(found,"");
@@ -222,6 +227,7 @@ document.getElementById("shut").addEventListener("click",()=>{closeSheet();docum
 document.getElementById("clr").addEventListener("click",()=>{closeSheet();q.value="";run();det.innerHTML="";mark([]);q.focus()});
 document.getElementById("chips").addEventListener("click",e=>{const b=e.target.closest("button");if(b){q.value=b.dataset.v;run()}});
 grid.addEventListener("click",e=>{const b=e.target.closest(".t");if(b)pick(b.id.slice(2))});
+run();
 }
 </script>
 </body>
